@@ -1,0 +1,33 @@
+{
+  "name": "ms-b-graphql",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MS-B — GraphQL e Webhooks da API de Reserva de Assentos",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "build": "node --check src/server.js",
+    "prisma:generate": "prisma generate",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "ssh://git@gitlab.fslab.dev:6666/webservice-2026/ws-14-reserva-assentos/ms-b-graphql.git"
+  },
+  "keywords": [],
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "dotenv": "^18.0.10",
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.1.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^7.10.0",
+    "vitest": "^5.1.2"
+  }
+}
