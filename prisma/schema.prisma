@@ -64,6 +64,8 @@ model Usuario {
   chavesApi       ChaveApi[]            @relation("ChavesDoUsuario")
   chavesRevogadas ChaveApi[]            @relation("ChavesRevogadas")
 
+  webhooks Webhook[]
+
   @@map("usuarios")
 }
 
@@ -326,4 +328,67 @@ model Reserva {
 
   @@index([compradorId])
   @@map("reservas")
+}
+
+enum EventoTipo {
+  BLOQUEIO_EXPIRADO
+  RESERVA_CONFIRMADA
+  RESERVA_CANCELADA
+  SESSAO_ESGOTADA
+  SESSAO_DISPONIVEL_NOVAMENTE
+  SESSAO_CANCELADA
+}
+
+enum SituacaoEntregaWebhook {
+  PENDENTE
+  SUCESSO
+  FALHA
+}
+
+model Webhook {
+  id      String @id @default(uuid()) @db.Uuid
+  donoId  String @db.Uuid
+  url     String
+  segredo String
+
+  eventos EventoTipo[]
+
+  ativo      Boolean   @default(true)
+  criadoEm   DateTime  @default(now())
+  revogadoEm DateTime?
+
+  dono     Usuario          @relation(fields: [donoId], references: [id])
+  entregas EntregaWebhook[]
+
+  @@index([donoId, ativo])
+  @@map("webhooks")
+}
+
+model EntregaWebhook {
+  id        String @id @default(uuid()) @db.Uuid
+  webhookId String @db.Uuid
+  eventoId  String @db.Uuid
+
+  evento  EventoTipo
+  payload Json
+
+  tentativa Int @default(1)
+
+  situacao SituacaoEntregaWebhook @default(PENDENTE)
+
+  codigoResposta Int?
+  corpoResposta  String?
+  duracaoMs      Int?
+  erro           String?
+
+  criadoEm   DateTime  @default(now())
+  tentadoEm  DateTime?
+  entregueEm DateTime?
+
+  webhook Webhook @relation(fields: [webhookId], references: [id])
+
+  @@unique([webhookId, eventoId, tentativa])
+  @@index([webhookId, criadoEm])
+  @@index([situacao, criadoEm])
+  @@map("entregas_webhook")
 }

@@ -125,6 +125,34 @@ export const typeDefs = `
     ticketMedio: Float!
   }
 
+  enum EventoTipo {
+    BLOQUEIO_EXPIRADO
+    RESERVA_CONFIRMADA
+    RESERVA_CANCELADA
+    SESSAO_ESGOTADA
+    SESSAO_DISPONIVEL_NOVAMENTE
+    SESSAO_CANCELADA
+  }
+
+  type Webhook {
+    id: ID!
+    url: String!
+    eventos: [EventoTipo!]!
+    ativo: Boolean!
+    criadoEm: DateTime!
+    revogadoEm: DateTime
+
+    """
+    Disponível somente na resposta de criação.
+    """
+    segredo: String
+
+    entregas(
+      primeiros: Int = 20
+      cursor: String
+    ): EntregaWebhookConnection!
+  }
+
   type Query {
     saude: String!
     totalSessoes: Int!
@@ -159,5 +187,50 @@ export const typeDefs = `
       ate: DateTime!
       localId: ID
     ): RelatorioVendas!
+
+    webhooks: [Webhook!]!
+  }
+
+  enum SituacaoEntregaWebhook {
+    PENDENTE
+    SUCESSO
+    FALHA
+  }
+
+  type EntregaWebhook {
+    id: ID!
+    eventoId: ID!
+    evento: EventoTipo!
+    tentativa: Int!
+    situacao: SituacaoEntregaWebhook!
+
+    codigoResposta: Int
+    corpoResposta: String
+    duracaoMs: Int
+    erro: String
+
+    criadoEm: DateTime!
+    tentadoEm: DateTime
+    entregueEm: DateTime
+  }
+
+  type EntregaWebhookAresta {
+    cursor: String!
+    no: EntregaWebhook!
+  }
+
+  type EntregaWebhookConnection {
+    total: Int!
+    arestas: [EntregaWebhookAresta!]!
+    paginacao: PaginaInfo!
+  }
+
+  type Mutation {
+    registrarWebhook(
+      url: String!
+      eventos: [EventoTipo!]!
+    ): Webhook!
+
+    removerWebhook(id: ID!): Boolean!
   }
 `;

@@ -7,6 +7,8 @@ import { exigirAutenticacao } from "../lib/autenticacao.js";
 import { listarBloqueiosAtivos } from "../services/BloqueioService.js";
 import { consultarVendas } from "../services/VendaService.js";
 import { DateTimeScalar } from "./scalars/DateTime.js";
+import { listarWebhooks, registrarWebhook, removerWebhook } from "../services/WebhookService.js";
+import { listarEntregasWebhook } from "../services/EntregaWebhookService.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -43,7 +45,12 @@ export const resolvers = {
         vendas: (_, args, context) => {
             const usuario = exigirAutenticacao(context);
             return consultarVendas(args, usuario);
-        }
+        },
+        webhooks: (_, __, context) => {
+            const usuario = exigirAutenticacao(context);
+
+            return listarWebhooks(usuario);
+        },
     },
 
     Sessao: {
@@ -118,6 +125,38 @@ export const resolvers = {
         assentos: (bloqueio) => bloqueio.assentosAtuais.map(
             (registro) => registro.assento
         )
-    }
+    },
 
+    Mutation: {
+        registrarWebhook: (_, args, context) => {
+            const usuario = exigirAutenticacao(context);
+
+            return registrarWebhook(args, usuario, context);
+        },
+
+        removerWebhook: (_, { id }, context) => {
+            const usuario = exigirAutenticacao(context);
+
+            return removerWebhook(id, usuario, context);
+        }
+    },
+
+    Webhook: {
+        entregas: (webhook, args, context) => {
+            const usuario = exigirAutenticacao(context);
+
+            return listarEntregasWebhook({
+                webhookId: webhook.id,
+                ...args
+            }, usuario);
+        }
+    },
+
+    EntregaWebhook: {
+        criadoEm: (entrega) => entrega.criadoEm,
+
+        tentadoEm: (entrega) => entrega.tentadoEm,
+
+        entregueEm: (entrega) => entrega.entregueEm
+    }
 };
