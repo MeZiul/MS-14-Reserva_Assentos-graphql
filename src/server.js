@@ -5,6 +5,7 @@ import { prisma } from "./lib/prisma.js";
 import { typeDefs } from "./graphql/schema.js";
 import { resolvers } from "./graphql/resolvers.js";
 import { autenticarRequisicao } from "./lib/autenticacao.js";
+import { criarDisponibilidadeCache } from "./graphql/helpers/disponibilidadeCache.js";
 
 const yoga = createYoga({
     schema: createSchema({
@@ -15,7 +16,9 @@ const yoga = createYoga({
     graphqlEndpoint: "/graphql",
 
     context: async ({ request }) => ({
-        autenticacao: await autenticarRequisicao(request)
+        autenticacao: await autenticarRequisicao(request),
+
+        obterDisponibilidade: criarDisponibilidadeCache()
     })
 });
 

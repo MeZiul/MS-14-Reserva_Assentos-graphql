@@ -1,4 +1,5 @@
 export const typeDefs = `
+  scalar DateTime
   type Local {
     id: ID!
     nome: String!
@@ -23,11 +24,17 @@ export const typeDefs = `
 
   type Sessao {
     id: ID!
-    inicioEm: String!
+    inicioEm: DateTime!
     situacao: SituacaoSessao!
     prazoBloqueioSegundos: Int!
     versao: Int!
     mapa: Mapa!
+    local: Local!
+    capacidade: Int!
+    vendidos: Int!
+    bloqueados: Int!
+    livres: Int!
+    esgotadaEm: DateTime
   }
 
   type PaginaInfo {
@@ -91,8 +98,8 @@ export const typeDefs = `
     id: ID!
     sessao: Sessao!
     assentos: [Assento!]!
-    criadoEm: String!
-    expiraEm: String!
+    criadoEm: DateTime!
+    expiraEm: DateTime!
     segundosRestantes: Int!
     prorrogacoes: Int!
     situacao: SituacaoBloqueio!
@@ -108,6 +115,15 @@ export const typeDefs = `
     paginacao: PaginaInfo!
     total: Int!
   }
+  
+  type RelatorioVendas {
+    de: DateTime!
+    ate: DateTime!
+    localId: ID
+    totalReservas: Int!
+    receitaTotal: Float!
+    ticketMedio: Float!
+  }
 
   type Query {
     saude: String!
@@ -117,8 +133,8 @@ export const typeDefs = `
 
     sessoes(
       localId: ID
-      de: String
-      ate: String
+      de: DateTime
+      ate: DateTime
       situacao: SituacaoSessao
       primeiros: Int = 20
       cursor: String
@@ -138,5 +154,10 @@ export const typeDefs = `
       cursor: String
     ): BloqueioConnection!
 
+    vendas(
+      de: DateTime!
+      ate: DateTime!
+      localId: ID
+    ): RelatorioVendas!
   }
 `;
