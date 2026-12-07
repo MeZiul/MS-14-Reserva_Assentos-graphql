@@ -9,6 +9,7 @@ import { consultarVendas } from "../services/VendaService.js";
 import { DateTimeScalar } from "./scalars/DateTime.js";
 import { listarWebhooks, registrarWebhook, removerWebhook } from "../services/WebhookService.js";
 import { listarEntregasWebhook } from "../services/EntregaWebhookService.js";
+import { reenviarEntregaWebhook } from "../webhooks/ReenvioWebhookService.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -138,6 +139,12 @@ export const resolvers = {
             const usuario = exigirAutenticacao(context);
 
             return removerWebhook(id, usuario, context);
+        },
+
+        reenviarEntrega: (_, { entregaId }, context) => {
+            const usuario = exigirAutenticacao(context);
+
+            return reenviarEntregaWebhook(entregaId, usuario, context);
         }
     },
 

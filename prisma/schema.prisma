@@ -392,3 +392,31 @@ model EntregaWebhook {
   @@index([situacao, criadoEm])
   @@map("entregas_webhook")
 }
+
+enum SituacaoEventoOutbox {
+  PENDENTE
+  PROCESSANDO
+  PROCESSADO
+  FALHA
+}
+
+model EventoOutbox {
+  id                 String               @id @default(uuid()) @db.Uuid
+  tipo               EventoTipo
+  sessaoId           String               @db.Uuid
+  localId            String               @db.Uuid
+  payload            Json
+  chaveDedupe        String               @unique
+  situacao           SituacaoEventoOutbox @default(PENDENTE)
+  tentativas         Int                  @default(0)
+  proximaTentativaEm DateTime             @default(now())
+  travadoAte         DateTime?
+  ultimoErro         String?
+  criadoEm           DateTime             @default(now())
+  processadoEm       DateTime?
+
+  @@index([situacao, proximaTentativaEm])
+  @@index([situacao, travadoAte])
+  @@index([localId, criadoEm])
+  @@map("eventos_outbox")
+}

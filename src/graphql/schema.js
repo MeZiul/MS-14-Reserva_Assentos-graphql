@@ -232,5 +232,6 @@ export const typeDefs = `
     ): Webhook!
 
     removerWebhook(id: ID!): Boolean!
+    reenviarEntrega(entregaId: ID!): EntregaWebhook!
   }
 `;
