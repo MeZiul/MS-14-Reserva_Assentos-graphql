@@ -1,0 +1,25 @@
+name: ms-b-graphql
+services:
+  ms-b-graphql:
+    build:
+      context: .
+    init: true
+    environment:
+      PORT: '4000'
+      NODE_ENV: development
+      DATABASE_URL: ${DATABASE_URL:?defina DATABASE_URL}
+      WEBHOOK_DEMO_SECRET: ${WEBHOOK_DEMO_SECRET:-}
+    ports:
+    - 127.0.0.1:4000:4000
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch("http://127.0.0.1:4000/graphql",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:"{
+        saude }"})}).then(async r=>{if(!r.ok||!(await r.json()).data?.saude)process.exit(1)}).catch(()=>process.exit(1))
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
